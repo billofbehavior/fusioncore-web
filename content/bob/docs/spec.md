@@ -1,16 +1,16 @@
 ---
 title: "SBOB specification"
-description: "Version 0.3.1 in brief: what the Software Bill of Behavior specifies, chapter by chapter."
+description: "Version 0.3.2 in brief: what the Software Bill of Behavior specifies, chapter by chapter."
 weight: 20
 type: "docs"
 draft: false
 ---
 
 <div class="spec-status">
-  <div><span>Version</span><strong>0.3.1</strong></div>
+  <div><span>Version</span><strong>0.3.2</strong></div>
   <div><span>Stage</span><strong>Draft proposal, work in progress</strong></div>
-  <div><span>Updated</span><strong>22 November 2026</strong></div>
-  <div><span>Full text</span><strong><a href="https://github.com/k8sstormcenter/sbob-spec/blob/main/spec/sbob-v0.3.1.md">sbob-v0.3.1.md</a></strong></div>
+  <div><span>Updated</span><strong>30 November 2026</strong></div>
+  <div><span>Full text</span><strong><a href="https://github.com/k8sstormcenter/sbob-spec/blob/main/spec/sbob-v0.3.2.md">sbob-v0.3.2.md</a></strong></div>
 </div>
 
 This page summarizes the specification for reading on the web. The full text, with numbered clauses, schemas and the registry of names, lives in [k8sstormcenter/sbob-spec](https://github.com/k8sstormcenter/sbob-spec). Where this summary and the full text differ, the full text is right.
@@ -40,7 +40,7 @@ metadata:
   annotations:
     # written by a person, so it may govern a workload
     sbob/managed-by: User
-    sbob/spec-version: "0.3.1"
+    sbob/spec-version: "0.3.2"
 spec:
   architectures: [amd64]
   capabilities: [CAP_NET_BIND_SERVICE]
@@ -73,7 +73,7 @@ spec:
     - {endpoint: ":0/*", direction: outbound, extensions: {requires: [cleartext], data: {request: ["pii.*"]}}}
 ```
 
-In an `argsRegex`, a space separates two arguments and `[^ ]*` stays inside one; `\x20` is a space within an argument. In paths, `⋯` stands for exactly one segment and `⋯⋯` for a run of them. `processes` names the executables that may open a file. The `extensions` (chapter 8, a draft) state the intended TLS and data classes. An observation is admitted when an allow entry matches it and no subtract entry does.
+In an `argsRegex`, a space separates two arguments and `[^ ]*` stays inside one; `\x20` is a space within an argument. In paths, `⋯` stands for exactly one segment and `⋯⋯` for a run of them. Inside a segment, as in `kube-api-access-⋯` or `--config=⋯`, each `⋯` stands for one or more characters other than `/`. `processes` names the executables that may open a file. The `extensions` (chapter 8, a draft) state the intended TLS and data classes. An observation is admitted when an allow entry matches it and no subtract entry does.
 
 ## The chapters
 
@@ -96,7 +96,7 @@ In an `argsRegex`, a space separates two arguments and `[^ ]*` stays inside one;
 <section class="spec-ch">
 <p class="spec-ch__head"><span class="spec-ch__no">2</span><span class="spec-ch__stage">Normative</span></p>
 <h3>Pattern and matching grammar</h3>
-<p>How paths, argument lists, executable names, IP addresses and CIDR blocks, DNS names, ports and protocols are matched, and how the allow and subtract sections are evaluated together. It also defines which entries can never match, so a validator can reject them.</p>
+<p>How paths, argument lists, executable names, IP addresses and CIDR blocks, DNS names, ports and protocols are matched, and how the allow and subtract sections are evaluated together. A `⋯` inside a segment, such as <code>cri-containerd-⋯.scope</code>, matches part of that one segment. It also defines which entries can never match, so a validator can reject them.</p>
 <a href="https://github.com/k8sstormcenter/sbob-spec/blob/main/spec/02-grammar.md">Chapter 2 →</a>
 </section>
 
@@ -110,7 +110,7 @@ In an `argsRegex`, a space separates two arguments and `[^ ]*` stays inside one;
 <section class="spec-ch">
 <p class="spec-ch__head"><span class="spec-ch__no">4</span><span class="spec-ch__stage">Normative</span></p>
 <h3>Composition of fragments</h3>
-<p>The document that governs a workload can come in fragments: a base written with the software, an admission fragment added where it is deployed, overlays added later. A subtract entry wins in whichever fragment it is written. The chapter also defines the residual: what was observed but is not admitted, which tooling uses to propose additions.</p>
+<p>The document that governs a workload can come in fragments: a base written with the software, an admission fragment added where it is deployed, overlays added later. A subtract entry wins in whichever fragment it is written. The chapter also defines the residual: what was observed but is not admitted, which tooling uses to propose additions. A separate <code>runtime</code> fragment governs the container runtime while it sets up or enters a container, before the workload's own program runs.</p>
 <a href="https://github.com/k8sstormcenter/sbob-spec/blob/main/spec/04-compose.md">Chapter 4 →</a>
 </section>
 
@@ -164,6 +164,11 @@ In an `argsRegex`, a space separates two arguments and `[^ ]*` stays inside one;
 | 7 and appendix A | not tried yet; questions for the maintainers of Falco, Tetragon and Kubewarden |
 
 These experiments test whether the ideas hold together. They are not a product.
+
+## What changed in 0.3.2
+
+- A `⋯` that is only part of a path segment or an argument now matches one or more characters within that segment instead of being literal, so `kube-api-access-⋯` or `--config=⋯` can be written directly.
+- The runtime stage is new (4.7): processes the container runtime runs to set up or enter a container are judged against a `runtime` fragment, never against the workload's document.
 
 ## What changed since 0.0.4
 
