@@ -152,6 +152,20 @@
 bobctl generalize -d profiles/ --sbob &lt;label&gt;-&lt;container&gt; -n NS -o sbob.yaml
 bobctl validate --file sbob.yaml
 bobctl apply -f sbob.yaml -n NS</code></pre>
+
+    <h3>How SBOBs come in fragments</h3>
+    <p>
+      Different processes run at different runlevels and are owned by very different people, thus bobctl supports splitting
+      these into so-called fragments, which can be individually profiled, signed and distributed.
+    </p>
+    <figure class="clip">
+      <img src="{{ "bob/fragments/prometheus-fragments.webp" | relURL }}" width="2000" height="1410" loading="lazy"
+           alt="The fragments of a Prometheus SBOB: base, admission, operations overlay, starting state and two container-runtime fragments, next to the node's kernel and package fragments and the labels that bind them.">
+      <figcaption>
+        <strong>Prometheus in fragments.</strong> Base, admission, overlay, starting state and container runtime, next to the host fragments of the node.
+        <a href="{{ "bob/fragments/prometheus-fragments.webp" | relURL }}">Full size</a>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
